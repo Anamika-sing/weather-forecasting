@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Weather Forecast – Home</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: #eef6ff; color: #333; }
+
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 15px 40px; background: #1e90ff; color: #fff;
+    }
+    .navbar a { color: #fff; text-decoration: none; margin-left: 16px; font-weight: bold; }
+
+    .hero { text-align: center; padding: 40px 20px; }
+    .hero h2 { margin-bottom: 12px; }
+    .search-box { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .search-box input {
+      padding: 10px; width: 240px; border-radius: 6px; border: 1px solid #ccc;
+    }
+    .search-box button {
+      padding: 10px 14px; border: none; border-radius: 6px;
+      background: #1e90ff; color: #fff; cursor: pointer;
+    }
+
+    .weather-card {
+      max-width: 320px; margin: 10px auto 0; background: #fff; padding: 20px;
+      border-radius: 14px; text-align: center;
+      box-shadow: 0 6px 14px rgba(0,0,0,.12);
+    }
+    .temp { font-size: 44px; margin: 8px 0; }
+    .details { text-align: left; margin-top: 10px; }
+    .details p { margin: 6px 0; }
+
+    .bottom-cards {
+      display: grid; grid-template-columns: repeat(3, minmax(90px, 1fr));
+      gap: 12px; max-width: 520px; margin: 22px auto;
+    }
+    .card {
+      background: #fff; border-radius: 14px; padding: 12px; text-align: center;
+      box-shadow: 0 6px 14px rgba(0,0,0,.12);
+    }
+
+    footer {
+      margin-top: 24px; text-align: center; padding: 14px; background: #1e90ff; color: #fff; height: 150px; display: flex; flex-direction: column; justify-content: center;
+    }
+
+    @media (max-width: 520px) {
+      .navbar { padding: 12px 16px; }
+      .bottom-cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <h1>Weather Forecast</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="forecast.html">Forecast</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <h2>Check weather of any city</h2>
+    <div class="search-box">
+      <input id="cityInput" placeholder="Enter city name" />
+      <button onclick="getWeather()">Search</button>
+    </div>
+  </section>
+
+  <!-- Current Weather -->
+  <section class="weather-card">
+    <h3 id="cityName">City</h3>
+    <div class="temp" id="temp">-- °C</div>
+    <div id="condition">Condition</div>
+    <div class="details">
+      <p>💧 Humidity: <span id="humidity">--</span>%</p>
+      <p>🌬️ Wind: <span id="wind">--</span> m/s</p>
+      <p>🕒 <span id="dateTime">--</span></p>
+    </div>
+  </section>
+
+  <!-- Bottom Cards -->
+  <section class="bottom-cards">
+    <div class="card">🌅 Sunrise<br><strong id="sunrise">--</strong></div>
+    <div class="card">🌇 Sunset<br><strong id="sunset">--</strong></div>
+    <div class="card">🌡️ Feels Like<br><strong id="feelsLike">-- °C</strong></div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>Weather data by OpenWeather</p>
+    <p>Project by: Your Name | Your College</p>
+  </footer>
+
+  <script>
+    const apiKey = "c6eab1f863e6d64e2d5c7d3822fc0ad6"; // put your OpenWeather API key here
+
+    async function getWeather() {
+      const city = document.getElementById("cityInput").value.trim();
+      if (!city) return alert("Please enter a city name");
+
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("City not found");
+        const data = await res.json();
+
+        document.getElementById("cityName").innerText = data.name;
+        document.getElementById("temp").innerText = `${Math.round(data.main.temp)} °C`;
+        document.getElementById("condition").innerText = data.weather[0].main;
+        document.getElementById("humidity").innerText = data.main.humidity;
+        document.getElementById("wind").innerText = data.wind.speed;
+        document.getElementById("feelsLike").innerText = `${Math.round(data.main.feels_like)} °C`;
+
+        const sunrise = new Date(data.sys.sunrise * 1000).toLocaleTimeString();
+        const sunset  = new Date(data.sys.sunset  * 1000).toLocaleTimeString();
+        document.getElementById("sunrise").innerText = sunrise;
+        document.getElementById("sunset").innerText  = sunset;
+
+        document.getElementById("dateTime").innerText = new Date().toLocaleString();
+      } catch (e) {
+        alert("City not found. Try again.");
+      }
+    }
+  </script>
+
+</body>
+</html>

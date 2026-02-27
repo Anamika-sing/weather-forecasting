@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WeatherNow | About</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #eef6ff;
+      color: #333;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 40px;
+      background: #1e90ff;
+      color: white;
+    }
+
+    .navbar a {
+      margin-left: 20px;
+      text-decoration: none;
+      color: white;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      margin-bottom: 10px;
+      color: #1e90ff;
+    }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 15px;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .tech-item {
+      background: #f4f9ff;
+      padding: 15px;
+      border-radius: 10px;
+      font-weight: bold;
+    }
+
+    .team-list p {
+      margin: 6px 0;
+    }
+
+    .screenshots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin-top: 10px;
+    }
+
+    .screenshots img {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      background: #1e90ff;
+      color: white;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <h1>Weather Forecast</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="forecast.html">Forecast</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <div class="container">
+
+    <!-- Project Info Card -->
+    <div class="card">
+      <h2>Project Information</h2>
+      <p><strong>Project Title:</strong> WeatherNow – Weather Forecasting Website</p>
+      <p><strong>Objective:</strong> To provide real-time weather and forecast information for any city using a public weather API.</p>
+      <p><strong>Description:</strong> This project is a responsive web application that allows users to search for a city and view current weather conditions and future forecasts. It is designed for educational purposes and demonstrates API integration using JavaScript.</p>
+    </div>
+
+    <!-- Technology Section -->
+    <div class="card">
+      <h2>Technologies Used</h2>
+      <div class="tech-grid">
+        <div class="tech-item">🌐 HTML</div>
+        <div class="tech-item">🎨 CSS</div>
+        <div class="tech-item">⚙️ JavaScript</div>
+        <div class="tech-item">☁️ Weather API</div>
+      </div>
+      <p style="margin-top:10px;">Weather data provided by OpenWeather.</p>
+    </div>
+
+    
+
+    <!-- Optional Screenshot Section -->
+    <div class="card">
+      <h2>Project Screenshots</h2>
+      <div class="screenshots">
+        <img src="home.png" alt="Home Page Screenshot">
+        <img src="forecast.png" alt="Forecast Page Screenshot">
+      </div>
+      <p style="margin-top:8px; font-size: 14px; color: #555;">
+        
+      </p>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>Weather data by OpenWeather</p>
+    <p>Project by: Your Name | Your College</p>
+  </footer>
+
+</body>
+</html>

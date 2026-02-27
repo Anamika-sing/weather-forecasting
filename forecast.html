@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Weather Forecast</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+    }
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 15px 40px; background: #1e90ff; color: #fff;
+    }
+    .navbar a { color: #fff; text-decoration: none; margin-left: 16px; font-weight: bold; }
+    
+    .header {
+      background: linear-gradient(135deg, #1e90ff, #00bcd4);
+      color: #fff;
+      padding: 30px;
+      text-align: center;
+    }
+    .container {
+      padding: 20px;
+      max-width: 1100px;
+      margin: auto;
+    }
+    .search-box {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px 0;
+    }
+    .search-box input {
+      padding: 10px;
+      width: 250px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    .search-box button {
+      padding: 10px 20px;
+      background: #1e90ff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    h3 {
+      margin-top: 30px;
+    }
+    .hourly {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+    }
+    .hour-card {
+      min-width: 90px;
+      background: #fff;
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      font-size: 13px;
+    }
+    .chart-wrap {
+      background: #fff;
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <h1>Weather Forecast</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="forecast.html">Forecast</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <div class="header">
+    
+    <h2 id="cityName">--</h2>
+    <h2 id="currentTemp">-- °C</h2>
+  </div>
+
+  <div class="container">
+    <div class="search-box">
+      <input type="text" id="cityInput" placeholder="Enter city name">
+      <button onclick="loadForecast()">Search</button>
+    </div>
+
+    <h3>Hourly Forecast</h3>
+    <div class="hourly" id="hourlyForecast"></div>
+
+    <h3>Temperature (7 Days)</h3>
+    <div class="chart-wrap">
+      <canvas id="tempChart" height="120"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const API_KEY = "c6eab1f863e6d64e2d5c7d3822fc0ad6";
+    let chart;
+
+    async function loadForecast() {
+      const city = document.getElementById("cityInput").value || "Satna";
+
+      const geoRes = await fetch(
+        `https://api.openweathermap.org/geo/1.0/direct?q=${city}&limit=1&appid=${API_KEY}`
+      );
+      const geoData = await geoRes.json();
+
+      if (!geoData.length) {
+        alert("City not found");
+        return;
+      }
+
+      const { lat, lon, name, country } = geoData[0];
+
+      const weatherRes = await fetch(
+        `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&units=metric&appid=${API_KEY}`
+      );
+      const weatherData = await weatherRes.json();
+
+      document.getElementById("cityName").innerText = `${name}, ${country}`;
+      document.getElementById("currentTemp").innerText =
+        Math.round(weatherData.list[0].main.temp) + " °C";
+
+      renderHourly(weatherData.list.slice(0, 9));
+      render7DayChart(weatherData.list);
+    }
+
+    function renderHourly(list) {
+      const hourlyDiv = document.getElementById("hourlyForecast");
+      hourlyDiv.innerHTML = "";
+
+      list.forEach(item => {
+        const time = new Date(item.dt * 1000).toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+
+        hourlyDiv.innerHTML += `
+          <div class="hour-card">
+            <div>${time}</div>
+            <div>🌡 ${Math.round(item.main.temp)}°C</div>
+          </div>
+        `;
+      });
+    }
+
+    function render7DayChart(list) {
+      const dayMap = {};
+      list.forEach(item => {
+        const date = new Date(item.dt * 1000).toLocaleDateString();
+        if (!dayMap[date]) {
+          dayMap[date] = [];
+        }
+        dayMap[date].push(item.main.temp);
+      });
+
+      const labels = [];
+      const temps = [];
+
+      Object.keys(dayMap).slice(0, 7).forEach(date => {
+        const arr = dayMap[date];
+        const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
+        labels.push(date);
+        temps.push(avg.toFixed(1));
+      });
+
+      renderChart(labels, temps);
+    }
+
+    function renderChart(labels, temps) {
+      const ctx = document.getElementById("tempChart").getContext("2d");
+      if (chart) chart.destroy();
+
+      chart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: labels,
+          datasets: [{
+            label: "Avg Temp (°C)",
+            data: temps,
+            borderWidth: 2,
+            tension: 0.3,
+            fill: false
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: true } },
+          scales: { y: { beginAtZero: false } }
+        }
+      });
+    }
+
+    // Default load
+    loadForecast();
+  </script>
+
+</body>
+</html>
